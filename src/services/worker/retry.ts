@@ -15,7 +15,7 @@ import { logger } from '../../utils/logger.js';
 export interface RetryOptions {
   /** Maximum retry attempts (in addition to the initial attempt). Cap=2 by default for non-idempotent POSTs. */
   maxRetries?: number;
-  /** Per-attempt timeout in ms. Default 30s. */
+  /** Per-attempt timeout in ms. Default 5 minutes. */
   perAttemptTimeoutMs?: number;
   /** Base delay used for exponential backoff. Default 100ms. */
   baseDelayMs?: number;
@@ -29,7 +29,7 @@ export interface RetryOptions {
 
 const DEFAULT_OPTIONS: Required<Omit<RetryOptions, 'label' | 'abortSignal'>> = {
   maxRetries: 2,
-  perAttemptTimeoutMs: 30_000,
+  perAttemptTimeoutMs: 300_000,
   baseDelayMs: 100,
   maxDelayMs: 30_000,
 };

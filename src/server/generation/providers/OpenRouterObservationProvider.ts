@@ -59,7 +59,7 @@ export class OpenRouterObservationProvider implements ServerGenerationProvider {
     // Model is passed verbatim so arbitrary OpenAI-compatible ids work. #2393.
     this.model = options.model ?? DEFAULT_MODEL;
     this.apiUrl = resolveOpenRouterChatCompletionsUrl(options.baseUrl);
-    this.maxOutputTokens = options.maxOutputTokens ?? 4096;
+    this.maxOutputTokens = options.maxOutputTokens ?? 512;
     this.siteUrl = options.siteUrl ?? 'https://github.com/thedotmack/claude-mem';
     this.appName = options.appName ?? 'claude-mem';
     this.fetchImpl = options.fetchImpl ?? fetch;

@@ -15,6 +15,7 @@ import { HOOK_EXIT_CODES } from '../../shared/hook-constants.js';
 import { logger } from '../../utils/logger.js';
 import { loadFromFileOnce } from '../../shared/hook-settings.js';
 import { readStaleMarker } from '../../shared/oauth-token.js';
+import { shouldTrackProject } from '../../shared/should-track-project.js';
 
 export const contextHandler: EventHandler = {
   async execute(input: NormalizedHookInput): Promise<HookResult> {
@@ -33,6 +34,11 @@ export const contextHandler: EventHandler = {
       hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: '' },
       exitCode: HOOK_EXIT_CODES.SUCCESS,
     };
+
+    if (!shouldTrackProject(cwd)) {
+      logger.debug('HOOK', 'Project excluded from tracking, skipping context injection', { cwd });
+      return emptyResult;
+    }
 
     const contextResult = await executeWithWorkerFallback<string>(apiPath, 'GET');
     if (isWorkerFallback(contextResult)) {

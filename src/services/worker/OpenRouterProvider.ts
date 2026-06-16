@@ -510,7 +510,7 @@ export class OpenRouterProvider {
             model,
             messages,
             temperature: 0.3,  // Lower temperature for structured extraction
-            max_tokens: 4096,
+            max_tokens: 512,
             // Ask openrouter.ai for usage accounting (token counts + cost).
             // Only sent to openrouter.ai — strict custom gateways may reject
             // unknown body fields.

@@ -242,7 +242,7 @@ export class TimelineBuilder {
     return Array.from(dayMap.entries()).sort((a, b) => {
       const aDate = new Date(a[0]).getTime();
       const bDate = new Date(b[0]).getTime();
-      return aDate - bDate;
+      return bDate - aDate;
     });
   }
 

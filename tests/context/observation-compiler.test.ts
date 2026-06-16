@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'bun:test';
 import { buildTimeline } from '../../src/services/context/index.js';
+import { groupTimelineByDay } from '../../src/services/context/sections/TimelineRenderer.js';
 import type { Observation, SummaryTimelineItem } from '../../src/services/context/types.js';
 
 function createTestObservation(overrides: Partial<Observation> = {}): Observation {
@@ -53,7 +54,7 @@ describe('buildTimeline', () => {
       expect(timeline).toHaveLength(2);
     });
 
-    it('should sort timeline items chronologically by epoch', () => {
+  it('should sort timeline items reverse chronologically by epoch', () => {
       const observations = [
         createTestObservation({ id: 1, created_at_epoch: 3000 }),
         createTestObservation({ id: 2, created_at_epoch: 1000 }),
@@ -65,11 +66,11 @@ describe('buildTimeline', () => {
       const timeline = buildTimeline(observations, summaries);
 
       expect(timeline).toHaveLength(3);
-      expect(timeline[0].type).toBe('observation');
-      expect((timeline[0].data as Observation).id).toBe(2);
-      expect(timeline[1].type).toBe('summary');
-      expect(timeline[2].type).toBe('observation');
-      expect((timeline[2].data as Observation).id).toBe(1);
+    expect(timeline[0].type).toBe('observation');
+    expect((timeline[0].data as Observation).id).toBe(1);
+    expect(timeline[1].type).toBe('summary');
+    expect(timeline[2].type).toBe('observation');
+    expect((timeline[2].data as Observation).id).toBe(2);
     });
 
     it('should handle empty observations array', () => {
@@ -129,7 +130,30 @@ describe('buildTimeline', () => {
 
       const timeline = buildTimeline(observations, summaries);
 
-      expect(timeline[0].type).toBe('summary');
-      expect(timeline[1].type).toBe('observation');
-    });
+    expect(timeline[0].type).toBe('observation');
+    expect(timeline[1].type).toBe('summary');
+  });
+});
+
+describe('groupTimelineByDay', () => {
+  it('should order day groups newest first', () => {
+    const observations = [
+      createTestObservation({
+        id: 1,
+        title: 'April observation',
+        created_at: '2026-04-13T19:16:00.000Z',
+        created_at_epoch: 1776117360000,
+      }),
+      createTestObservation({
+        id: 2,
+        title: 'June observation',
+        created_at: '2026-06-16T13:36:50.836Z',
+        created_at_epoch: 1781617010836,
+      }),
+    ];
+
+    const dayGroups = groupTimelineByDay(buildTimeline(observations, []));
+
+    expect(Array.from(dayGroups.keys())).toEqual(['Jun 16, 2026', 'Apr 13, 2026']);
+  });
 });
